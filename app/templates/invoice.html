@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice - {{ invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>{{ company_name }}</h1>
+    <div style="color: #666;">
+        <span>Invoice #{{ invoice_number }}</span> |
+        <span>Date: {{ issue_date }}</span>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2em; margin-bottom: 2em;">
+    <div>
+        <h3 style="color: #666;">Bill To:</h3>
+        <div>
+            <strong>{{ client_name }}</strong><br>
+            {{ client_email }}
+        </div>
+    </div>
+    <div>
+        <h3 style="color: #666;">Invoice Details:</h3>
+        <div>
+            <strong>Invoice #:</strong> {{ invoice_number }}<br>
+            <strong>Date:</strong> {{ issue_date }}<br>
+            {% if due_date %}<strong>Due Date:</strong> {{ due_date }}{% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Items</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f5f5f5; border-bottom: 2px solid #333;">
+                <th style="text-align: left; padding: 0.75em;">Description</th>
+                <th style="text-align: center; padding: 0.75em;">Quantity</th>
+                <th style="text-align: right; padding: 0.75em;">Unit Price</th>
+                <th style="text-align: right; padding: 0.75em;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 0.75em;">{{ item.description }}</td>
+                <td style="text-align: center; padding: 0.75em;">{{ item.quantity }}</td>
+                <td style="text-align: right; padding: 0.75em;">${{ "%.2f"|format(item.unit_price) }}</td>
+                <td style="text-align: right; padding: 0.75em;">
+                    ${{ "%.2f"|format(item.quantity * item.unit_price) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="margin-top: 2em; text-align: right;">
+    <div style="display: inline-block; min-width: 250px;">
+        <div style="display: flex; justify-content: space-between; padding: 0.5em 0; border-bottom: 1px solid #ddd;">
+            <span>Subtotal:</span>
+            <span>${{ "%.2f"|format(subtotal) }}</span>
+        </div>
+        {% if tax_rate > 0 %}
+        <div style="display: flex; justify-content: space-between; padding: 0.5em 0; border-bottom: 1px solid #ddd;">
+            <span>Tax ({{ tax_rate * 100 }}%):</span>
+            <span>${{ "%.2f"|format(tax_amount) }}</span>
+        </div>
+        {% endif %}
+        <div style="display: flex; justify-content: space-between; padding: 0.75em 0; font-weight: bold; font-size: 1.1em;">
+            <span>Total:</span>
+            <span>${{ "%.2f"|format(total) }}</span>
+        </div>
+    </div>
+</div>
+
+{% if notes %}
+<div class="section" style="margin-top: 2em;">
+    <h3>Notes</h3>
+    <p>{{ notes }}</p>
+</div>
+{% endif %}
+
+<div class="footer">
+    Thank you for your business!
+</div>
+{% endblock %}
+
